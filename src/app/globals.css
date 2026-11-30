@@ -1,0 +1,178 @@
+/* Scan only src/ for class names. Without this, Tailwind also scans the reference folders in the project
+   root (dpsnacharam-lps, dpsnacharam.in), which bloats the CSS and stops the dev server picking up new classes. */
+@import "tailwindcss" source("../");
+
+/* Breakpoints mirror the source page (Bootstrap 5 grid). */
+@theme {
+  /* Source rules use max-width: 576px (inclusive), so max-sm must still match at 576. */
+  --breakpoint-sm: 576.02px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+
+  /* Palette of the DPS Nacharam CBSE landing page (dpsnacharam-lps, cbse-* tokens). */
+  --color-navy: #0c2e18; /* ink: headings and dark text */
+  --color-ink: #0c2e18;
+  --color-green: #165b2e; /* primary */
+  --color-navy2: #0e3f20; /* green-dark: hover and dark panels */
+  --color-deep: #0a2e17; /* footer */
+  --color-sun: #f2b233; /* gold */
+  --color-sun-dark: #e5a521;
+  --color-sand: #f8e6bd;
+  --color-muted: #4e5e53; /* body text */
+  --color-cream: #f4f9f5; /* mint-50 */
+  --color-mint-100: #e8f2eb;
+  --color-mint-200: #d9eadc;
+  --color-mint-300: #cfe4d5;
+  --color-line: #d4e2d8;
+  --color-field: #93a39a; /* input border */
+
+  --shadow-card: 0 30px 60px -30px rgb(12 46 24 / 0.18), 0 8px 24px -12px rgb(12 46 24 / 0.08);
+}
+
+@theme inline {
+  --font-heading: var(--font-bricolage), var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background: #fff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::marker {
+    content: "";
+  }
+}
+
+/* Fade-up text. `.reveal` text starts lower and transparent and settles when it scrolls into view
+   (src/components/RevealOnScroll.tsx sets data-revealed); `.fade-up` does the same on page load, for the hero.
+   `.reveal-1`, `.reveal-2` delay later lines. The hidden start applies only where scripts run and the visitor
+   has not asked for reduced motion, so the text is never left invisible. */
+.reveal-1 {
+  --reveal-delay: 100ms;
+}
+
+.reveal-2 {
+  --reveal-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fade-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms) both;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
+      transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
+  }
+
+  .reveal[data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+/* Thank-you page (src/app/thank-you/page.tsx, src/components/ThankYouArt.tsx), copied from dpsnacharam-lps:
+   warm glow, staggered fade-up, the letter rising out of the envelope, the check stamp and the confetti
+   popping in, then floating. Off for reduced motion. */
+.lp-thank-you {
+  background:
+    radial-gradient(60% 42% at 50% 40%, rgb(255 236 214 / 0.85) 0%, rgb(255 236 214 / 0) 70%),
+    radial-gradient(40% 30% at 85% 90%, rgb(220 240 228 / 0.7) 0%, rgb(220 240 228 / 0) 70%),
+    #ffffff;
+}
+
+.lp-thank-you__rise {
+  animation: lp-ty-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+.lp-thank-you__letter {
+  animation: lp-ty-letter 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+}
+
+.lp-thank-you__stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-ty-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 1.05s both;
+}
+
+.lp-thank-you__confetti > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    lp-ty-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.55s + var(--i, 0) * 70ms) both,
+    lp-ty-float 4s ease-in-out calc(1.4s + var(--i, 0) * 230ms) infinite;
+}
+
+@keyframes lp-ty-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes lp-ty-letter {
+  from {
+    transform: translateY(42px);
+  }
+}
+
+@keyframes lp-ty-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes lp-ty-float {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-thank-you__rise,
+  .lp-thank-you__letter,
+  .lp-thank-you__stamp,
+  .lp-thank-you__confetti > * {
+    animation: none;
+  }
+}
