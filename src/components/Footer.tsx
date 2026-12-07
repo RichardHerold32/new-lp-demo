@@ -7,20 +7,19 @@ const FOOTER = {
   ],
 };
 
-// Same bar as the DPS Nacharam landing pages: deep green, logo on a white chip, white text at 80%.
-// Logo on the left, address on the right; stacked on phones and tablets.
+// The footer logo has white lettering for the dark green background.
 export default function Footer() {
   return (
     <footer className="bg-deep py-7 text-white/80">
       <div className="mx-auto flex w-full max-w-[1208px] flex-col items-start gap-6 px-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="inline-flex h-11 flex-none items-center bg-white px-3">
+        <div className="inline-flex max-w-full flex-none items-center py-2">
           <Image
-            src="/assets/logo/dps-logo.png"
-            alt="Delhi Public School - Mahendra Hills | Nacharam | Nadergul"
-            width={498}
-            height={84}
-            sizes="166px"
-            className="h-7 w-auto"
+            src="/assets/logo/footer_logo.webp"
+            alt="Delhi Public School Nacharam and Cambridge International School"
+            width={4531}
+            height={491}
+            sizes="280px"
+            className="h-auto w-[280px] max-w-full"
           />
         </div>
         <address className="flex items-start gap-2.5 text-[15px] not-italic leading-[1.5] lg:text-[16px]">

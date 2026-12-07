@@ -7,27 +7,32 @@ import {
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import EnquiryForm from "./EnquiryForm";
 
-type OpenEnquiry = () => void;
+type OpenEnquiry = (trigger: HTMLButtonElement) => void;
 
 const EnquiryContext = createContext<OpenEnquiry>(() => {});
-
-export const useEnquiry = () => useContext(EnquiryContext);
 
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const openEnquiry = useCallback<OpenEnquiry>(() => setOpen(true), []);
+  const openEnquiry = useCallback<OpenEnquiry>((trigger) => {
+    triggerRef.current = trigger;
+    setOpen(true);
+  }, []);
 
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      triggerRef.current?.focus();
+      triggerRef.current = null;
+      return;
+    }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialogRef.current?.focus();
@@ -43,16 +48,19 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
 
   return (
     <EnquiryContext.Provider value={openEnquiry}>
-      {children}
+      <div className="contents" inert={open}>
+        {children}
+      </div>
 
       <div
         aria-hidden="true"
-        className={`fixed inset-0 z-[1050] bg-black transition-opacity duration-150 ease-linear ${
+        className={`fixed inset-0 z-[10000] bg-black transition-opacity duration-150 ease-linear ${
           open ? "opacity-50" : "pointer-events-none opacity-0"
         }`}
       />
       <div
         ref={dialogRef}
+        id="enquiry-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="enquire-modal-title"
@@ -61,7 +69,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
-        className={`fixed inset-0 z-[1055] overflow-y-auto overflow-x-hidden outline-none transition-opacity duration-150 ease-linear ${
+        className={`fixed inset-0 z-[10001] overflow-y-auto overflow-x-hidden outline-none transition-opacity duration-150 ease-linear ${
           open ? "opacity-100" : "pointer-events-none invisible opacity-0"
         }`}
       >
@@ -89,40 +97,23 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
 
 /** Any element that opens the enquiry modal. */
 export function EnquiryTrigger({
-  as = "button",
   className,
   children,
 }: {
-  as?: "button" | "div";
-  className?: string;
+  className: string;
   children: ReactNode;
 }) {
-  const openEnquiry = useEnquiry();
-
-  if (as === "button") {
-    return (
-      <button type="button" className={className} onClick={openEnquiry}>
-        {children}
-      </button>
-    );
-  }
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openEnquiry();
-    }
-  };
+  const openEnquiry = useContext(EnquiryContext);
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="enquiry-dialog"
       className={className}
-      onClick={openEnquiry}
-      onKeyDown={onKeyDown}
+      onClick={(event) => openEnquiry(event.currentTarget)}
     >
       {children}
-    </div>
+    </button>
   );
 }

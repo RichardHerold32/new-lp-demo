@@ -26,8 +26,10 @@ export const curriculumArray: Curriculum[] = [
 ];
 
 /* CRM names: 1 = Non-Residential, 2 = Residential. */
+export const DAY_SCHOLAR_ADMISSION_TYPE_ID = 1;
+
 export const admissionTypes: AdmissionType[] = [
-  { admissionTypeId: 1, admissionTypeName: "Day Scholar" },
+  { admissionTypeId: DAY_SCHOLAR_ADMISSION_TYPE_ID, admissionTypeName: "Day Scholar" },
   { admissionTypeId: 2, admissionTypeName: "Hostel" },
 ];
 

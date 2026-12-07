@@ -1,11 +1,15 @@
 /**
- * Sends an enquiry to POST /api/enquiry on the page's own domain
- * (src/app/api/enquiry/route.ts), which checks it and forwards it to the CRM.
- * The browser never holds the CRM URL or token. Adapted from
- * dpsnacharam-lps/src/lib/submitLead.ts.
+ * Sends an enquiry to the lead endpoint in NEXT_PUBLIC_ENQUIRY_URL (for
+ * example the DPS Nacharam landing pages' lead gateway, which checks it and
+ * forwards it to the CRM; the extra fields below are the ones it expects).
+ * Adapted from dpsnacharam-lps/src/lib/submitLead.ts.
  *
- * NEXT_PUBLIC_ENQUIRY_URL can point the form at the landing pages' lead
- * gateway instead; the extra fields below are the ones that gateway expects.
+ * Demo mode: the site is a static export with no server of its own, so
+ * without NEXT_PUBLIC_ENQUIRY_URL nothing is sent. The enquiry is logged to
+ * the browser console and treated as accepted, so the form opens the
+ * thank-you page. The server route that forwarded leads to the CRM
+ * (src/app/api/enquiry/route.ts) was removed for the static build; it is in
+ * the git history (commit b0d93bf) if a server deployment is needed later.
  *
  * The lead's attribution comes from sessionStorage (captured on page load by
  * LeadBootstrap). This page does not ask for the visitor's location, so the
@@ -16,7 +20,8 @@ import type { Gender } from "@/content/admissionData";
 import { EMPTY_LOCATION, LEAD_API_ERROR, LEAD_NETWORK_ERROR } from "./lead";
 import { getLeadAttribution } from "./leadAttribution";
 
-const ENQUIRY_ROUTE = process.env.NEXT_PUBLIC_ENQUIRY_URL || "/api/enquiry";
+/** The lead endpoint; empty = demo mode. Inlined at build time. */
+const ENQUIRY_ROUTE = process.env.NEXT_PUBLIC_ENQUIRY_URL || "";
 
 /**
  * The landing page whose form offers the same three curricula as this one
@@ -46,12 +51,18 @@ export type LeadRouteMeta = {
   page: string;
 };
 
-export type SubmitLeadResult = { ok: true } | { ok: false; message: string };
+/** `demo`: nothing was sent (no lead endpoint configured). */
+export type SubmitLeadResult = { ok: true; demo: boolean } | { ok: false; message: string };
 
 type RouteReply = { ok?: boolean; error?: string; upstreamStatus?: number; upstreamBody?: string };
 
 export async function submitLead(input: LeadFormInput, meta: LeadRouteMeta): Promise<SubmitLeadResult> {
   const attribution = getLeadAttribution();
+
+  if (!ENQUIRY_ROUTE) {
+    console.info("[enquiry] demo mode, nothing sent:", { ...input, attribution });
+    return { ok: true, demo: true };
+  }
 
   let response: Response;
   let reply: RouteReply = {};
@@ -66,7 +77,7 @@ export async function submitLead(input: LeadFormInput, meta: LeadRouteMeta): Pro
     console.error("Enquiry request failed:", err);
     return { ok: false, message: LEAD_NETWORK_ERROR };
   }
-  if (response.ok && reply.ok) return { ok: true };
+  if (response.ok && reply.ok) return { ok: true, demo: false };
   if (reply.upstreamStatus !== undefined) {
     // The lead API refused the lead; the route passes its status and body on.
     console.error(`Lead API responded ${reply.upstreamStatus}:`, reply.upstreamBody ?? "");

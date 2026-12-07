@@ -30,19 +30,20 @@ function writeList(key: string, list: string[]): void {
 }
 
 /** Messages for the fields that repeat an earlier enquiry from this browser; empty when neither does. */
-export function findDuplicateLead(mobileNumber: string, email: string): { phone?: string; email?: string } {
+export function findDuplicateLead(mobileNumber: string, email?: string): { phone?: string; email?: string } {
   if (typeof window === "undefined") return {};
   const result: { phone?: string; email?: string } = {};
   const mobile = normalizeMobile(mobileNumber);
   if (mobile && readList(MOBILES_KEY).some((m) => normalizeMobile(m) === mobile)) result.phone = DUPLICATE_PHONE_MESSAGE;
-  const address = email.trim().toLowerCase();
+  const address = email?.trim().toLowerCase();
   if (address && readList(EMAILS_KEY).some((e) => e.trim().toLowerCase() === address)) result.email = DUPLICATE_EMAIL_MESSAGE;
   return result;
 }
 
 /** Call once the CRM has accepted the lead. */
-export function rememberSubmittedLead(mobileNumber: string, email: string): void {
+export function rememberSubmittedLead(mobileNumber: string, email?: string): void {
   if (typeof window === "undefined") return;
   writeList(MOBILES_KEY, [...readList(MOBILES_KEY), normalizeMobile(mobileNumber)]);
-  writeList(EMAILS_KEY, [...readList(EMAILS_KEY), email.trim()]);
+  const address = email?.trim();
+  if (address) writeList(EMAILS_KEY, [...readList(EMAILS_KEY), address]);
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EnquiryProvider, EnquiryTrigger } from "@/components/EnquiryModal";
+import { EnquiryProvider } from "@/components/EnquiryModal";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
@@ -49,9 +49,6 @@ export default function Home() {
         <Faqs />
         <Cta />
       </main>
-      <EnquiryTrigger className="fixed right-0 top-1/2 z-[1040] -translate-y-1/2 rotate-180 whitespace-nowrap rounded-r-[10px] bg-sun pb-[18px] pl-[11px] pr-[11px] pt-[18px] text-[14px] font-semibold tracking-[.6px] text-navy shadow-[0_8px_22px_rgb(12_46_24/0.22)] transition-colors duration-200 [writing-mode:vertical-rl] hover:bg-sun-dark max-sm:pb-3.5 max-sm:pl-[9px] max-sm:pr-[9px] max-sm:pt-3.5 max-sm:text-[12px]">
-        Enquire Now
-      </EnquiryTrigger>
       <Footer />
     </EnquiryProvider>
   );

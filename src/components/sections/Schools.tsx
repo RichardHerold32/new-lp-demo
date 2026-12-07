@@ -83,13 +83,10 @@ export default function Schools() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-[linear-gradient(180deg,rgb(10_46_23/0)_45%,rgb(10_46_23/0.55)_75%,rgb(10_46_23/0.88)_100%)]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 max-sm:p-4">
+                    <div className="absolute inset-x-0 bottom-0 p-5 max-sm:p-4">
                       <h3 className="font-heading text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-white lg:text-[24px]">
                         {school.name}
                       </h3>
-                      <span className="grid size-11 flex-none place-items-center rounded-full bg-sun text-[17px] text-navy transition-colors duration-200 group-hover:bg-sun-dark">
-                        <i className="fa-solid fa-globe" aria-hidden="true" />
-                      </span>
                     </div>
                   </a>
                 </div>

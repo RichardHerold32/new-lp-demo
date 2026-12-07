@@ -1,5 +1,5 @@
 /**
- * The thank-you page (/thank-you). After the CRM accepts a lead the enquiry
+ * The thank-you page (/thank-you/). After the CRM accepts a lead the enquiry
  * form leaves a note here and opens the page with a full page load, so Tag
  * Manager sees a real page view of the thank-you URL. The page reads the note
  * once: the conversion event fires for a real enquiry only, never on a reload
@@ -11,7 +11,8 @@ const KEY = "lp-thank-you";
 
 type Pending = { curriculumId: number };
 
-export const THANK_YOU_PATH = "/thank-you";
+/** Trailing slash: the static export serves the page from thank-you/index.html (next.config.ts). */
+export const THANK_YOU_PATH = "/thank-you/";
 
 /** Remembers the accepted enquiry for the thank-you page; false when storage is unavailable. */
 export function rememberThankYou(curriculumId: number): boolean {

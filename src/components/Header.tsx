@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { EnquiryTrigger } from "@/components/EnquiryModal";
 import { containerXl } from "@/lib/ui";
 
 const MENU = [
@@ -16,9 +17,11 @@ const MENU = [
 ];
 
 type HeaderProps = {
-  /** Thank-you page variant: no menu, phone number shown instead of "Call Us". */
+  /** Minimal variant with a phone link and no menu. */
   minimal?: boolean;
 };
+
+const actionClass = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-sun px-4 py-2 text-[16px] font-semibold leading-none text-navy transition-colors duration-200 hover:bg-sun-dark max-sm:gap-1 max-sm:px-2 max-sm:py-1.5 max-sm:text-[12px] max-[380.02px]:px-[7px] max-[380.02px]:py-[5px] max-[380.02px]:text-[11px]";
 
 function PhoneIcon() {
   return (
@@ -44,17 +47,17 @@ export default function Header({ minimal = false }: HeaderProps) {
     <header className="sticky top-0 z-[9999] bg-white shadow-[0_1px_0_#e9edeb]">
       <nav className="py-1.5">
         <div
-          className={`${containerXl} grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 max-sm:gap-x-1.5 xl:flex xl:flex-nowrap xl:justify-between xl:gap-3`}
+          className={`${containerXl} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 xl:flex xl:flex-nowrap xl:justify-between xl:gap-3`}
         >
-          <Link href="/" className="col-start-1 row-start-1 min-w-0 py-[5px]">
+          <Link href="/" className="col-start-1 row-start-1 min-w-0 py-[5px] max-sm:py-1">
             <Image
-              src="/assets/logo/dps-logo.png"
-              alt="DPS"
-              width={498}
-              height={84}
-              sizes="(min-width: 1280px) 240px, 160px"
+              src="/assets/logo/logo.png"
+              alt="Delhi Public School Nacharam and Cambridge International School"
+              width={5503}
+              height={976}
+              sizes="(min-width: 1280px) 240px, 220px"
               loading="eager"
-              className="h-auto w-[160px] xl:w-[240px]"
+              className="h-auto w-[220px] max-w-full xl:w-[240px]"
             />
           </Link>
 
@@ -66,9 +69,9 @@ export default function Header({ minimal = false }: HeaderProps) {
                 aria-expanded={open}
                 aria-label="Toggle menu"
                 onClick={() => setOpen((value) => !value)}
-                className="col-start-2 row-start-1 flex-none rounded-md px-2 py-1.5 text-[22px] leading-none text-navy max-sm:px-1.5 max-sm:py-1 max-sm:text-[20px] xl:hidden"
+                className="col-start-2 row-start-1 grid size-12 cursor-pointer place-items-center rounded-lg bg-green text-[24px] leading-none text-white transition-colors hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green xl:hidden"
               >
-                <i className="fa-solid fa-bars" />
+                <i className="fa-solid fa-bars" aria-hidden="true" />
               </button>
 
               <div
@@ -99,17 +102,27 @@ export default function Header({ minimal = false }: HeaderProps) {
             </>
           )}
 
-          <div className="col-start-3 row-start-1 flex flex-none items-center justify-end xl:ml-2">
-            <a
-              href="tel:+917670900348"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-sun px-4 py-2 text-[16px] font-semibold leading-none text-navy transition-colors duration-200 hover:bg-sun-dark max-sm:gap-1 max-sm:px-2 max-sm:py-1.5 max-sm:text-[12px] max-[380.02px]:px-[7px] max-[380.02px]:py-[5px] max-[380.02px]:text-[11px]"
-            >
-              <PhoneIcon />
-              {minimal ? "+91 76709 00348" : "Call Us"}
-            </a>
+          <div className={minimal ? "col-start-2 row-start-1 flex flex-none justify-end" : "hidden xl:ml-2 xl:flex xl:flex-none"}>
+            {minimal ? (
+              <a href="tel:+917670900348" className={actionClass}>
+                <PhoneIcon />
+                +91 76709 00348
+              </a>
+            ) : (
+              <EnquiryTrigger className={actionClass}>Enquire Now</EnquiryTrigger>
+            )}
           </div>
         </div>
       </nav>
+      {!minimal && (
+        <a
+          href="#banner-form-row"
+          onClick={() => setOpen(false)}
+          className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-5 text-[16px] font-semibold text-navy shadow-[0_4px_16px_rgb(12_46_24/0.3)] transition-colors hover:bg-sun-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green xl:hidden"
+        >
+          Register
+        </a>
+      )}
     </header>
   );
 }
